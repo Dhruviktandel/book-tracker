@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Tracker</title>
+    <link rel="stylesheet" href="./dist/output.css" />
+  </head>
+  <body class="bg-bg text-text min-h-screen">
+    <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      <!-- 1. Header -->
+      <header class="flex items-center gap-2 border-b border-border pb-4">
+        <!-- Paste Heroicons 'book-open' SVG here -->
+        <h1 class="text-2xl font-bold">Book Tracker</h1>
+      </header>
+
+      <!-- 2. Stats -->
+      <section
+        id="stats"
+        class="grid grid-cols-2 sm:grid-cols-5 gap-3"
+      ></section>
+
+      <!-- 3. Add book form -->
+      <section class="bg-surface border border-border rounded-lg p-4">
+        <h2 class="text-lg font-semibold mb-3">Add book</h2>
+        <form
+          id="add-form"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        ></form>
+      </section>
+
+      <!-- 4. Toolbar -->
+      <section id="toolbar" class="flex flex-wrap gap-3"></section>
+
+      <!-- 5. Message area -->
+      <div id="message-area"></div>
+
+      <!-- 6. Book list -->
+      <section id="book-list" class="space-y-3"></section>
+    </div>
+
+    <!-- 7. Edit dialog -->
+    <dialog
+      id="edit-dialog"
+      class="bg-surface text-text border border-border rounded-lg p-4 w-full max-w-md"
+    ></dialog>
+
+    <!-- Icons for book items (cloned by JavaScript) -->
+    <template id="book-icons">
+      <!-- Paste Heroicons 'pencil-square', 'trash', and 'star' SVGs here -->
+    </template>
+
+    <script src="node_modules/axios/dist/axios.min.js"></script>
+    <script src="./src/main.js"></script>
+  </body>
+</html>
