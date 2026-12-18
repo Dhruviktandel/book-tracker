@@ -1,53 +1,481 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A simple place to track your reading." />
     <title>Book Tracker</title>
     <link rel="stylesheet" href="./dist/output.css" />
   </head>
-  <body class="bg-bg text-text min-h-screen">
-    <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
-      <!-- 1. Header -->
-      <header class="flex items-center gap-2 border-b border-border pb-4">
-        <!-- Paste Heroicons 'book-open' SVG here -->
-        <h1 class="text-2xl font-bold">Book Tracker</h1>
-      </header>
+  <body class="min-h-screen bg-bg text-text antialiased flex flex-col">
+    <!-- 1. Header -->
+    <header class="w-full overflow-hidden bg-primary text-on-primary shadow-lg">
+      <div
+        class="mx-auto flex max-w-screen-2xl items-center gap-4 px-5 py-8 sm:px-8 lg:px-12 lg:py-10"
+      >
+        <div class="rounded-xl bg-on-primary/15 p-3">
+          <svg
+            data-icon="book-open"
+            aria-hidden="true"
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+            />
+          </svg>
+        </div>
+        <div>
+          <p
+            class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-on-primary/80"
+          >
+            Your personal library
+          </p>
+          <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Book Tracker
+          </h1>
+        </div>
+      </div>
+    </header>
 
+    <!-- Main wrapper -->
+    <main
+      class="mx-auto w-full max-w-screen-2xl flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8 lg:space-y-8 lg:px-12 lg:py-10"
+    >
       <!-- 2. Stats -->
-      <section
-        id="stats"
-        class="grid grid-cols-2 sm:grid-cols-5 gap-3"
-      ></section>
-
-      <!-- 3. Add book form -->
-      <section class="bg-surface border border-border rounded-lg p-4">
-        <h2 class="text-lg font-semibold mb-3">Add book</h2>
-        <form
-          id="add-form"
-          class="grid grid-cols-1 sm:grid-cols-2 gap-3"
-        ></form>
+      <section id="stats" aria-label="Book statistics">
+        <dl
+          class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4"
+        >
+          <div class="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <dt class="text-sm font-medium text-muted">Total books</dt>
+            <dd id="stat-total" class="mt-1 text-2xl font-bold tracking-tight">
+              0
+            </dd>
+          </div>
+          <div class="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <dt class="text-sm font-medium text-warning">To read</dt>
+            <dd
+              id="stat-to-read"
+              class="mt-1 text-2xl font-bold tracking-tight"
+            >
+              0
+            </dd>
+          </div>
+          <div class="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <dt class="text-sm font-medium text-primary">Reading</dt>
+            <dd
+              id="stat-reading"
+              class="mt-1 text-2xl font-bold tracking-tight"
+            >
+              0
+            </dd>
+          </div>
+          <div class="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <dt class="text-sm font-medium text-success">Finished</dt>
+            <dd
+              id="stat-finished"
+              class="mt-1 text-2xl font-bold tracking-tight"
+            >
+              0
+            </dd>
+          </div>
+          <div
+            class="col-span-2 rounded-xl border border-border bg-surface p-4 shadow-sm sm:col-span-1"
+          >
+            <dt class="text-sm font-medium text-muted">
+              Avg rating (finished)
+            </dt>
+            <dd id="stat-avg" class="mt-1 text-2xl font-bold tracking-tight">
+              -
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      <!-- 4. Toolbar -->
-      <section id="toolbar" class="flex flex-wrap gap-3"></section>
+      <!-- 3. Filter and sort toolbar -->
+      <div
+        id="toolbar"
+        aria-label="Filter and sort books"
+        class="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-start sm:gap-8"
+      >
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div class="flex items-center gap-2">
+            <svg
+              data-icon="funnel"
+              aria-hidden="true"
+              class="size-5 shrink-0 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <!-- Paste <path ... /> from heroicons.com "funnel" outline here -->
+            </svg>
+            <label for="filter-status" class="text-sm font-semibold">
+              Show books
+            </label>
+          </div>
+          <select
+            id="filter-status"
+            name="filter"
+            class="w-full rounded-lg border border-border bg-bg px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+          >
+            <option value="all">All books</option>
+            <option value="to-read">To read</option>
+            <option value="reading">Reading</option>
+            <option value="finished">Finished</option>
+          </select>
+        </div>
 
-      <!-- 5. Message area -->
-      <div id="message-area"></div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div class="flex items-center gap-2">
+            <svg
+              data-icon="arrows-up-down"
+              aria-hidden="true"
+              class="size-5 shrink-0 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <!-- Paste <path ... /> from heroicons.com "arrows-up-down" outline here -->
+            </svg>
+            <label for="sort-by" class="text-sm font-semibold">Sort by</label>
+          </div>
+          <select
+            id="sort-by"
+            name="sort"
+            class="w-full rounded-lg border border-border bg-bg px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+          >
+            <option value="default">Default order</option>
+            <option value="rating-desc">Rating: highest first</option>
+            <option value="title-asc">Title: A to Z</option>
+          </select>
+        </div>
+      </div>
 
-      <!-- 6. Book list -->
-      <section id="book-list" class="space-y-3"></section>
-    </div>
+      <!-- 4. Form (fixed/sticky on desktop) + Book list (scrolls on desktop) -->
+      <!-- Mobile & Tablet: upper/lower | Desktop (lg:): side by side -->
+      <div
+        class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8"
+      >
+        <!-- Form -->
+        <section
+          aria-labelledby="add-heading"
+          class="rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6 lg:col-span-4"
+        >
+          <div class="mb-4 flex items-center gap-2 border-b border-border pb-3">
+            <svg
+              data-icon="plus"
+              aria-hidden="true"
+              class="size-5 shrink-0 text-primary"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <!-- Paste <path ... /> from heroicons.com "plus" outline here -->
+            </svg>
+            <h2 id="add-heading" class="text-xl font-bold tracking-tight">
+              Add a book
+            </h2>
+          </div>
 
-    <!-- 7. Edit dialog -->
+          <form id="add-form" class="flex flex-col gap-3">
+            <div class="flex flex-col gap-1">
+              <label for="add-title" class="text-sm font-semibold">Title</label>
+              <input
+                id="add-title"
+                name="title"
+                type="text"
+                required
+                placeholder="e.g. The Hobbit"
+                class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="add-author" class="text-sm font-semibold">
+                Author
+              </label>
+              <input
+                id="add-author"
+                name="author"
+                type="text"
+                required
+                placeholder="e.g. J. R. R. Tolkien"
+                class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1">
+                <label for="add-status" class="text-sm font-semibold">
+                  Status
+                </label>
+                <select
+                  id="add-status"
+                  name="status"
+                  class="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <option value="to-read">To read</option>
+                  <option value="reading">Reading</option>
+                  <option value="finished">Finished</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label for="add-rating" class="text-sm font-semibold">
+                  Rating
+                </label>
+                <select
+                  id="add-rating"
+                  name="rating"
+                  class="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <option value="5">5 out of 5</option>
+                  <option value="4" selected>4 out of 5</option>
+                  <option value="3">3 out of 5</option>
+                  <option value="2">2 out of 5</option>
+                  <option value="1">1 out of 5</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="add-link" class="text-sm font-semibold">
+                Cover image URL
+                <span class="font-normal text-muted">(optional)</span>
+              </label>
+              <input
+                id="add-link"
+                name="link"
+                type="url"
+                placeholder="https://example.com/cover.jpg"
+                class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              />
+            </div>
+
+            <div class="flex justify-center pt-1">
+              <button
+                type="submit"
+                class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Add book
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Message area + Book list (scrolls independently on desktop) -->
+        <section
+          aria-labelledby="books-heading"
+          class="relative min-w-0 lg:col-span-8 lg:min-h-[28rem]"
+        >
+          <div class="flex flex-col lg:absolute lg:inset-0">
+            <div class="mb-4 shrink-0 border-b border-border pb-4">
+              <h2
+                id="books-heading"
+                class="w-full text-center text-2xl font-bold tracking-tight text-primary"
+              >
+                Your books
+              </h2>
+            </div>
+
+            <!-- Message area (loading, empty, error) -->
+            <div
+              id="message-area"
+              role="status"
+              aria-live="polite"
+              class="mb-4 shrink-0 text-sm text-muted"
+            ></div>
+
+            <!-- Book list: scrolls inside its own box -->
+            <ul
+              id="books-list"
+              class="grid max-h-[32rem] grid-cols-1 content-start gap-5 overflow-y-auto pr-2 sm:grid-cols-2 lg:max-h-none lg:min-h-0 lg:flex-1"
+            ></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 5. Footer -->
+    <footer class="mt-8 border-t border-border bg-surface">
+      <div
+        class="mx-auto max-w-screen-2xl px-4 py-6 text-center text-sm text-muted sm:px-8 lg:px-12"
+      >
+        <p>Book Tracker &middot; Keep turning pages.</p>
+      </div>
+    </footer>
+
+    <!-- Edit dialog (opened with showModal()) -->
     <dialog
       id="edit-dialog"
-      class="bg-surface text-text border border-border rounded-lg p-4 w-full max-w-md"
-    ></dialog>
+      aria-labelledby="edit-heading"
+      class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-6 text-text shadow-xl backdrop:bg-text/50"
+    >
+      <div class="mb-5 flex items-center justify-between">
+        <h2 id="edit-heading" class="text-xl font-bold">Edit book</h2>
+        <button
+          type="button"
+          id="close-dialog-btn"
+          aria-label="Close dialog"
+          class="rounded-lg p-1.5 text-muted hover:bg-bg hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <svg
+            data-icon="x-mark"
+            aria-hidden="true"
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <!-- Paste <path ... /> from heroicons.com "x-mark" outline here -->
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-form" class="flex flex-col gap-4">
+        <label
+          class="flex flex-col gap-1.5 text-sm font-semibold"
+          for="edit-title"
+        >
+          Title
+          <input
+            id="edit-title"
+            name="title"
+            type="text"
+            required
+            class="rounded-lg border border-border bg-bg px-3.5 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          />
+        </label>
+
+        <label
+          class="flex flex-col gap-1.5 text-sm font-semibold"
+          for="edit-author"
+        >
+          Author
+          <input
+            id="edit-author"
+            name="author"
+            type="text"
+            required
+            class="rounded-lg border border-border bg-bg px-3.5 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          />
+        </label>
+
+        <div class="grid grid-cols-2 gap-4">
+          <label
+            class="flex flex-col gap-1.5 text-sm font-semibold"
+            for="edit-status"
+          >
+            Status
+            <select
+              id="edit-status"
+              name="status"
+              class="rounded-lg border border-border bg-bg px-3 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <option value="to-read">To read</option>
+              <option value="reading">Reading</option>
+              <option value="finished">Finished</option>
+            </select>
+          </label>
+
+          <label
+            class="flex flex-col gap-1.5 text-sm font-semibold"
+            for="edit-rating"
+          >
+            Rating
+            <select
+              id="edit-rating"
+              name="rating"
+              class="rounded-lg border border-border bg-bg px-3 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <option value="5">5 out of 5</option>
+              <option value="4">4 out of 5</option>
+              <option value="3">3 out of 5</option>
+              <option value="2">2 out of 5</option>
+              <option value="1">1 out of 5</option>
+            </select>
+          </label>
+        </div>
+
+        <label
+          class="flex flex-col gap-1.5 text-sm font-semibold"
+          for="edit-link"
+        >
+          Cover image URL (optional)
+          <input
+            id="edit-link"
+            name="link"
+            type="url"
+            class="rounded-lg border border-border bg-bg px-3.5 py-2.5 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          />
+        </label>
+
+        <div class="mt-2 flex justify-end gap-3">
+          <button
+            type="button"
+            id="cancel-edit-btn"
+            class="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Save changes
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Icons for book items (cloned by JavaScript) -->
     <template id="book-icons">
-      <!-- Paste Heroicons 'pencil-square', 'trash', and 'star' SVGs here -->
+      <svg
+        data-icon="star"
+        aria-hidden="true"
+        class="size-5 fill-current"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.383a.562.562 0 0 1-.84.61l-4.725-2.885a.563.563 0 0 0-.586 0l-4.725 2.885a.562.562 0 0 1-.84-.61l1.285-5.383a.563.563 0 0 0-.182-.557L2.045 10.385a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345l2.125-5.111Z"
+        />
+      </svg>
+      <svg
+        data-icon="pencil-square"
+        aria-hidden="true"
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <!-- Paste <path ... /> from heroicons.com "pencil-square" outline here -->
+      </svg>
+      <svg
+        data-icon="trash"
+        aria-hidden="true"
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <!-- Paste <path ... /> from heroicons.com "trash" outline here -->
+      </svg>
     </template>
 
     <script src="node_modules/axios/dist/axios.min.js"></script>
