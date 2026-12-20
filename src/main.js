@@ -1,6 +1,9 @@
-﻿// Constants and state
+// Constants and state
 const API_URL = "/books";
 const booksList = document.getElementById("books-list");
+const loadingMessage = document.getElementById("loading-message");
+const emptyMessage = document.getElementById("empty-message");
+const errorMessage = document.getElementById("error-message");
 let allBooks = [];
 
 // Helpers
@@ -16,8 +19,11 @@ function escapeHTML(value) {
 function renderBooks() {
   if (allBooks.length === 0) {
     booksList.innerHTML = "";
+    emptyMessage.hidden = false;
     return;
   }
+
+  emptyMessage.hidden = true;
 
   booksList.innerHTML = allBooks
     .map((book) => {
@@ -55,14 +61,22 @@ function renderBooks() {
 
 // API
 async function loadBooks() {
+  loadingMessage.hidden = false;
+  emptyMessage.hidden = true;
+  errorMessage.hidden = true;
+  booksList.innerHTML = "";
+
   try {
     const response = await axios.get(API_URL);
     allBooks = response.data;
     renderBooks();
   } catch (error) {
     console.error("Failed to load books:", error);
+    booksList.innerHTML = "";
+    errorMessage.hidden = false;
+  } finally {
+    loadingMessage.hidden = true;
   }
 }
-
 // Start
 loadBooks();
