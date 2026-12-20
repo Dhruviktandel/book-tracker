@@ -17,6 +17,21 @@ const authorError = document.getElementById("author-error");
 const statusError = document.getElementById("status-error");
 const ratingError = document.getElementById("rating-error");
 const linkError = document.getElementById("link-error");
+const iconTemplate = document.getElementById("book-icons");
+const editDialog = document.getElementById("edit-dialog");
+const editForm = document.getElementById("edit-form");
+const editTitle = document.getElementById("edit-title");
+const editAuthor = document.getElementById("edit-author");
+const editStatus = document.getElementById("edit-status");
+const editRating = document.getElementById("edit-rating");
+const editLink = document.getElementById("edit-link");
+const editError = document.getElementById("edit-error");
+const editSuccess = document.getElementById("edit-success");
+const closeDialogButton = document.getElementById("close-dialog-btn");
+const cancelEditButton = document.getElementById("cancel-edit-btn");
+const updateButton = editForm.querySelector('button[type="submit"]');
+let editingBookId = null;
+let editIsSaving = false;
 let allBooks = [];
 
 // Helpers
@@ -37,6 +52,9 @@ function renderBooks() {
   }
 
   emptyMessage.hidden = true;
+
+  const editIcon = iconTemplate.content.querySelector('[data-icon="pencil-square"]').cloneNode(true).outerHTML;
+  const deleteIcon = iconTemplate.content.querySelector('[data-icon="trash"]').cloneNode(true).outerHTML;
 
   booksList.innerHTML = allBooks
     .map((book) => {
@@ -65,6 +83,10 @@ function renderBooks() {
             <p class="mt-1 text-muted">By ${author}</p>
             <p class="mt-3 text-sm">Status: ${status}</p>
             <p class="mt-1 text-sm">Rating: ${rating} out of 5</p>
+            <div class="mt-4 flex justify-end gap-2">
+              <button type="button" data-action="edit" data-id="${escapeHTML(book.id)}" aria-label="Edit ${title}" class="rounded-md p-2 text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">${editIcon}</button>
+              <button type="button" data-action="delete" data-id="${escapeHTML(book.id)}" aria-label="Delete ${title}" class="rounded-md p-2 text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">${deleteIcon}</button>
+            </div>
           </article>
         </li>
       `;
@@ -136,6 +158,110 @@ addForm.addEventListener("submit", async (event) => {
     addError.hidden = false;
   } finally {
     addSubmit.disabled = false;
+  }
+});
+// Edit and delete books
+function closeEditDialog() {
+  if (!editDialog.open || editIsSaving) return;
+
+  editDialog.classList.remove("dialog-enter");
+  editDialog.classList.add("dialog-exit");
+  window.setTimeout(() => {
+    if (editDialog.open) editDialog.close();
+    editDialog.classList.remove("dialog-exit");
+  }, 180);
+}
+
+booksList.addEventListener("click", async (event) => {
+  const actionButton = event.target.closest("button[data-action]");
+  if (!actionButton) return;
+
+  const bookId = String(actionButton.dataset.id);
+  const book = allBooks.find((item) => String(item.id) === bookId);
+  if (!book) return;
+
+  if (actionButton.dataset.action === "edit") {
+    editingBookId = bookId;
+    editTitle.value = book.title;
+    editAuthor.value = book.author;
+    editStatus.value = book.status;
+    editRating.value = String(book.rating);
+    editLink.value = book.link || "";
+    editError.hidden = true;
+    editSuccess.hidden = true;
+    editDialog.showModal();
+    editDialog.classList.remove("dialog-exit");
+    editDialog.classList.add("dialog-enter");
+    return;
+  }
+
+  if (actionButton.dataset.action === "delete") {
+    if (!confirm("Are you sure you want to delete this book?")) return;
+
+    actionButton.disabled = true;
+    try {
+      await axios.delete(`${API_URL}/${bookId}`);
+      allBooks = allBooks.filter((item) => String(item.id) !== bookId);
+      errorMessage.hidden = true;
+      renderBooks();
+    } catch (error) {
+      console.error("Failed to delete book:", error);
+      actionButton.disabled = false;
+      errorMessage.hidden = false;
+    }
+  }
+});
+
+closeDialogButton.addEventListener("click", closeEditDialog);
+cancelEditButton.addEventListener("click", closeEditDialog);
+
+editDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeEditDialog();
+});
+
+editForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (editIsSaving) return;
+
+  const title = editTitle.value.trim();
+  const author = editAuthor.value.trim();
+  if (!title || !author) return;
+
+  const link = editLink.value.trim();
+  if (link && (!editLink.validity.valid || !/^https?:\/\//i.test(link))) {
+    editLink.focus();
+    return;
+  }
+
+  editIsSaving = true;
+  updateButton.disabled = true;
+  cancelEditButton.disabled = true;
+  closeDialogButton.disabled = true;
+  editError.hidden = true;
+  editSuccess.hidden = true;
+
+  try {
+    const response = await axios.patch(`${API_URL}/${editingBookId}`, {
+      title,
+      author,
+      status: editStatus.value,
+      rating: Number(editRating.value),
+      link,
+    });
+    allBooks = allBooks.map((book) =>
+      String(book.id) === String(editingBookId) ? response.data : book,
+    );
+    renderBooks();
+    editSuccess.hidden = false;
+  } catch (error) {
+    console.error("Failed to update book:", error);
+    editError.hidden = false;
+  } finally {
+    editIsSaving = false;
+    updateButton.disabled = false;
+    cancelEditButton.disabled = false;
+    closeDialogButton.disabled = false;
   }
 });
 // Start
