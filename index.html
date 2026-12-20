@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -287,12 +287,11 @@
             </div>
 
             <!-- Message area (loading, empty, error) -->
-            <div
-              id="message-area"
-              role="status"
-              aria-live="polite"
-              class="mb-4 shrink-0 text-sm text-muted"
-            ></div>
+            <div id="message-area" class="mb-4 shrink-0 text-sm" aria-live="polite">
+              <p id="loading-message" role="status" hidden class="text-muted">Loading books...</p>
+              <p id="empty-message" role="status" hidden class="text-muted">No books found.</p>
+              <p id="error-message" role="alert" hidden class="text-danger">Cannot reach the server. Please try again.</p>
+            </div>
 
             <!-- Book list: scrolls inside its own box -->
             <ul
