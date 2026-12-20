@@ -1,6 +1,11 @@
 // Constants and state
 const API_URL = "/books";
 const booksList = document.getElementById("books-list");
+const totalStat = document.getElementById("stat-total");
+const toReadStat = document.getElementById("stat-to-read");
+const readingStat = document.getElementById("stat-reading");
+const finishedStat = document.getElementById("stat-finished");
+const averageStat = document.getElementById("stat-avg");
 const filterSelect = document.getElementById("filter-status");
 const sortSelect = document.getElementById("sort-by");
 const loadingMessage = document.getElementById("loading-message");
@@ -52,7 +57,29 @@ function escapeHTML(value) {
     .replace(/'/g, "&#39;");
 }
 
+function renderStats() {
+  const toReadBooks = allBooks.filter((book) => book.status === "to-read");
+  const readingBooks = allBooks.filter((book) => book.status === "reading");
+  const finishedBooks = allBooks.filter((book) => book.status === "finished");
+
+  totalStat.textContent = allBooks.length;
+  toReadStat.textContent = toReadBooks.length;
+  readingStat.textContent = readingBooks.length;
+  finishedStat.textContent = finishedBooks.length;
+
+  if (finishedBooks.length === 0) {
+    averageStat.textContent = "-";
+    return;
+  }
+
+  const ratingTotal = finishedBooks.reduce(
+    (total, book) => total + Number(book.rating),
+    0,
+  );
+  averageStat.textContent = `${(ratingTotal / finishedBooks.length).toFixed(1)} / 5`;
+}
 function renderBooks() {
+  renderStats();
   const filteredBooks = currentFilter === "all"
     ? [...allBooks]
     : allBooks.filter((book) => book.status === currentFilter);
