@@ -4,6 +4,19 @@ const booksList = document.getElementById("books-list");
 const loadingMessage = document.getElementById("loading-message");
 const emptyMessage = document.getElementById("empty-message");
 const errorMessage = document.getElementById("error-message");
+const addForm = document.getElementById("add-form");
+const addSubmit = document.getElementById("add-submit");
+const addError = document.getElementById("add-error");
+const titleInput = document.getElementById("add-title");
+const authorInput = document.getElementById("add-author");
+const statusInput = document.getElementById("add-status");
+const ratingInput = document.getElementById("add-rating");
+const linkInput = document.getElementById("add-link");
+const titleError = document.getElementById("title-error");
+const authorError = document.getElementById("author-error");
+const statusError = document.getElementById("status-error");
+const ratingError = document.getElementById("rating-error");
+const linkError = document.getElementById("link-error");
 let allBooks = [];
 
 // Helpers
@@ -78,5 +91,52 @@ async function loadBooks() {
     loadingMessage.hidden = true;
   }
 }
+// Add book
+addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (addSubmit.disabled) return;
+
+  const title = titleInput.value.trim();
+  const author = authorInput.value.trim();
+  const link = linkInput.value.trim();
+  const validLink = !link || (linkInput.validity.valid && /^https?:\/\//i.test(link));
+
+  titleError.hidden = Boolean(title);
+  authorError.hidden = Boolean(author);
+  statusError.hidden = Boolean(statusInput.value);
+  ratingError.hidden = Boolean(ratingInput.value);
+  linkError.hidden = validLink;
+  addError.hidden = true;
+
+  if (!title || !author || !statusInput.value || !ratingInput.value || !validLink) {
+    const firstInvalidField = addForm.querySelector("[aria-describedby]:invalid");
+    firstInvalidField?.focus();
+    return;
+  }
+
+  const newBook = {
+    title,
+    author,
+    status: statusInput.value,
+    rating: Number(ratingInput.value),
+    link,
+  };
+
+  addSubmit.disabled = true;
+
+  try {
+    const response = await axios.post(API_URL, newBook);
+    allBooks.push(response.data);
+    renderBooks();
+    addForm.reset();
+    alert("Book added successfully!");
+  } catch (error) {
+    console.error("Failed to add book:", error);
+    addError.hidden = false;
+  } finally {
+    addSubmit.disabled = false;
+  }
+});
 // Start
 loadBooks();

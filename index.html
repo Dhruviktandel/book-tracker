@@ -185,7 +185,7 @@
             </h2>
           </div>
 
-          <form id="add-form" class="flex flex-col gap-3">
+          <form id="add-form" class="flex flex-col gap-3" novalidate>
             <div class="flex flex-col gap-1">
               <label for="add-title" class="text-sm font-semibold">Title</label>
               <input
@@ -194,8 +194,10 @@
                 type="text"
                 required
                 placeholder="e.g. The Hobbit"
+                aria-describedby="title-error"
                 class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
+              <p id="title-error" hidden class="text-sm text-danger">Please enter a title.</p>
             </div>
 
             <div class="flex flex-col gap-1">
@@ -208,8 +210,10 @@
                 type="text"
                 required
                 placeholder="e.g. J. R. R. Tolkien"
+                aria-describedby="author-error"
                 class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
+              <p id="author-error" hidden class="text-sm text-danger">Please enter an author.</p>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
@@ -220,12 +224,16 @@
                 <select
                   id="add-status"
                   name="status"
+                  required
+                  aria-describedby="status-error"
                   class="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
+                  <option value="" disabled selected>Select status</option>
                   <option value="to-read">To read</option>
                   <option value="reading">Reading</option>
                   <option value="finished">Finished</option>
                 </select>
+                <p id="status-error" hidden class="text-sm text-danger">Please select a status.</p>
               </div>
 
               <div class="flex flex-col gap-1">
@@ -235,14 +243,18 @@
                 <select
                   id="add-rating"
                   name="rating"
+                  required
+                  aria-describedby="rating-error"
                   class="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
+                  <option value="" disabled selected>Select rating</option>
                   <option value="5">5 out of 5</option>
-                  <option value="4" selected>4 out of 5</option>
+                  <option value="4">4 out of 5</option>
                   <option value="3">3 out of 5</option>
                   <option value="2">2 out of 5</option>
                   <option value="1">1 out of 5</option>
                 </select>
+                <p id="rating-error" hidden class="text-sm text-danger">Please select a rating.</p>
               </div>
             </div>
 
@@ -255,19 +267,23 @@
                 id="add-link"
                 name="link"
                 type="url"
+                aria-describedby="link-error"
                 placeholder="https://example.com/cover.jpg"
                 class="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
+              <p id="link-error" hidden class="text-sm text-danger">Enter a valid http or https cover image URL.</p>
             </div>
 
             <div class="flex justify-center pt-1">
               <button
+                id="add-submit"
                 type="submit"
                 class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition hover:bg-primary-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Add book
               </button>
             </div>
+            <p id="add-error" role="alert" hidden class="text-sm text-danger">Book not added. Please try again.</p>
           </form>
         </section>
 
