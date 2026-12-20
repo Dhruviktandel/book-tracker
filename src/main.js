@@ -1,6 +1,8 @@
 // Constants and state
 const API_URL = "/books";
 const booksList = document.getElementById("books-list");
+const filterSelect = document.getElementById("filter-status");
+const sortSelect = document.getElementById("sort-by");
 const loadingMessage = document.getElementById("loading-message");
 const emptyMessage = document.getElementById("empty-message");
 const errorMessage = document.getElementById("error-message");
@@ -33,6 +35,12 @@ const updateButton = editForm.querySelector('button[type="submit"]');
 let editingBookId = null;
 let editIsSaving = false;
 let allBooks = [];
+const savedFilter = localStorage.getItem("book-filter") || "all";
+const savedSort = localStorage.getItem("book-sort") || "default";
+let currentFilter = ["all", "to-read", "reading", "finished"].includes(savedFilter) ? savedFilter : "all";
+let currentSort = ["default", "rating-desc", "title-asc"].includes(savedSort) ? savedSort : "default";
+filterSelect.value = currentFilter;
+sortSelect.value = currentSort;
 
 // Helpers
 function escapeHTML(value) {
@@ -45,7 +53,21 @@ function escapeHTML(value) {
 }
 
 function renderBooks() {
-  if (allBooks.length === 0) {
+  const filteredBooks = currentFilter === "all"
+    ? [...allBooks]
+    : allBooks.filter((book) => book.status === currentFilter);
+
+  if (currentSort === "rating-desc") {
+    filteredBooks.sort((firstBook, secondBook) => Number(secondBook.rating) - Number(firstBook.rating));
+  }
+
+  if (currentSort === "title-asc") {
+    filteredBooks.sort((firstBook, secondBook) =>
+      String(firstBook.title).localeCompare(String(secondBook.title), undefined, { sensitivity: "base" }),
+    );
+  }
+
+  if (filteredBooks.length === 0) {
     booksList.innerHTML = "";
     emptyMessage.hidden = false;
     return;
@@ -56,7 +78,7 @@ function renderBooks() {
   const editIcon = iconTemplate.content.querySelector('[data-icon="pencil-square"]').cloneNode(true).outerHTML;
   const deleteIcon = iconTemplate.content.querySelector('[data-icon="trash"]').cloneNode(true).outerHTML;
 
-  booksList.innerHTML = allBooks
+  booksList.innerHTML = filteredBooks
     .map((book) => {
       const title = escapeHTML(book.title);
       const author = escapeHTML(book.author);
@@ -84,8 +106,8 @@ function renderBooks() {
             <p class="mt-3 text-sm">Status: ${status}</p>
             <p class="mt-1 text-sm">Rating: ${rating} out of 5</p>
             <div class="mt-4 flex justify-end gap-2">
-              <button type="button" data-action="edit" data-id="${escapeHTML(book.id)}" aria-label="Edit ${title}" class="rounded-md p-2 text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">${editIcon}</button>
-              <button type="button" data-action="delete" data-id="${escapeHTML(book.id)}" aria-label="Delete ${title}" class="rounded-md p-2 text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">${deleteIcon}</button>
+              <button type="button" data-action="edit" data-id="${escapeHTML(book.id)}" aria-label="Edit ${title}" class="cursor-pointer rounded-md p-2 text-primary hover:bg-primary/10 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">${editIcon}</button>
+              <button type="button" data-action="delete" data-id="${escapeHTML(book.id)}" aria-label="Delete ${title}" class="cursor-pointer rounded-md p-2 text-danger hover:bg-danger/10 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger">${deleteIcon}</button>
             </div>
           </article>
         </li>
@@ -263,6 +285,18 @@ editForm.addEventListener("submit", async (event) => {
     cancelEditButton.disabled = false;
     closeDialogButton.disabled = false;
   }
+});
+// Filter and sort
+filterSelect.addEventListener("change", () => {
+  currentFilter = filterSelect.value;
+  localStorage.setItem("book-filter", currentFilter);
+  renderBooks();
+});
+
+sortSelect.addEventListener("change", () => {
+  currentSort = sortSelect.value;
+  localStorage.setItem("book-sort", currentSort);
+  renderBooks();
 });
 // Start
 loadBooks();
