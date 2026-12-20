@@ -1,3 +1,13 @@
 {
-  "books": []
+  "books": [
+    {
+      "title": "wefwf f",
+      "author": "vvfrgeg",
+      "status": "to-read",
+      "rating": 4,
+      "link": "",
+      "id": "hkSEs3NvGao"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

@@ -14,4 +14,64 @@
   --color-danger: #dc2626;
   --color-success: #15803d;
   --color-warning: #b45309;
+  --color-overlay: #000000;
+}
+
+.dialog-enter {
+  animation: dialog-enter 220ms ease-out both;
+}
+
+.dialog-exit {
+  animation: dialog-exit 180ms ease-in both;
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialog-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+.dialog-enter::backdrop {
+  animation: dialog-backdrop-enter 220ms ease-out both;
+}
+
+.dialog-exit::backdrop {
+  animation: dialog-backdrop-exit 180ms ease-in both;
+}
+
+@keyframes dialog-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-backdrop-exit {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
